@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 512 512" role="img" aria-label="KKr framework logo — badge with text">
+  <rect x="56" y="56" width="400" height="400" rx="96" fill="#0b0f17" stroke="#24324a" stroke-width="12"/>
+  <rect x="82" y="82" width="348" height="348" rx="78" fill="#0f1623" opacity="0.85"/>
+
+  <!-- icon block -->
+  <g transform="translate(0, -18)">
+    <path d="M 210 172 L 160 256 L 210 340" fill="none" stroke="#a7b2c4" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+    <path d="M 302 172 L 352 256 L 302 340" fill="none" stroke="#a7b2c4" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+    <path d="M 182 306
+             L 220 262
+             L 248 286
+             L 278 240
+             L 318 294"
+          fill="none" stroke="#78b0ff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 180 328 H 332" fill="none" stroke="#7ee3c2" stroke-width="12" stroke-linecap="round" opacity="0.95"/>
+    <circle cx="220" cy="262" r="6" fill="#78b0ff"/>
+    <circle cx="278" cy="240" r="6" fill="#78b0ff"/>
+  </g>
+
+  <!-- wordmark -->
+  <text x="256" y="410"
+        text-anchor="middle"
+        font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, &quot;Courier New&quot;, monospace"
+        font-size="84"
+        font-weight="800"
+        letter-spacing="-2"
+        fill="#e7ecf3">
+    KKr
+  </text>
+
+  <!-- small underline accent -->
+  <path d="M 188 430 H 324" fill="none" stroke="#24324a" stroke-width="8" stroke-linecap="round" opacity="0.9"/>
+</svg>

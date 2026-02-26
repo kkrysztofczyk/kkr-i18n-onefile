@@ -1,0 +1,1222 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KKR — Single-file i18n micro-framework (one HTML file)</title>
+  <meta name="description" content="" data-i18n-attr="content:page.metaDescription" />
+  <style>
+    :root{
+      --bg:#0b0f17; --panel:#0f1623; --text:#e7ecf3; --muted:#a7b2c4;
+      --accent:#78b0ff; --accent2:#7ee3c2; --border:#24324a; --code:#0a1220;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+    html,body{background:var(--bg); color:var(--text); font-family:var(--sans); margin:0; padding:0;}
+    .wrap{max-width:1020px; margin:0 auto; padding:30px 20px 70px;}
+    h1{font-size:28px; line-height:1.2; margin:0 0 10px;}
+    .subtitle{color:var(--muted); margin:0; font-size:15px; line-height:1.55;}
+    h2{margin-top:34px; font-size:20px; border-top:1px solid var(--border); padding-top:22px;}
+    h3{margin-top:18px; font-size:16px;}
+    p,li{line-height:1.55; color:var(--text);}
+    .muted{color:var(--muted);}
+    .panel{
+      background:linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:18px 18px;
+      margin:18px 0;
+    }
+    .topbar{
+      display:flex; flex-direction:column; gap:14px;
+      align-items:stretch;
+      margin-bottom:12px;
+    }
+    @media (min-width: 860px){
+      .topbar{flex-direction:row; align-items:flex-start; justify-content:space-between;}
+      .langbox{min-width:310px;}
+    }
+    .langbox{
+      display:flex; flex-direction:column; gap:10px;
+      padding:14px 14px;
+    }
+    .langrow{display:flex; gap:10px; align-items:center; flex-wrap:wrap;}
+    label{font-size:13px;}
+    select{
+      background:rgba(255,255,255,0.04);
+      color:var(--text);
+      border:1px solid var(--border);
+      border-radius:10px;
+      padding:8px 10px;
+      font-size:14px;
+      outline:none;
+    }
+    select:focus{border-color: rgba(120,176,255,0.55);}
+    a{color:var(--accent); text-decoration:none;}
+    a:hover{text-decoration:underline;}
+    .smalllink{font-size:13px; color:var(--accent); opacity:0.95;}
+    .toc a{color:var(--accent); text-decoration:none;}
+    .toc a:hover{text-decoration:underline;}
+    code, pre{font-family:var(--mono); font-size:13px;}
+    pre{
+      background:var(--code);
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:14px 14px;
+      overflow:auto;
+      margin:12px 0;
+    }
+    code{color:#d6e3ff;}
+    .pill{
+      display:inline-block; padding:2px 8px; border-radius:999px;
+      background:rgba(120,176,255,0.14); color:var(--accent); border:1px solid rgba(120,176,255,0.3);
+      font-size:12px; vertical-align:1px; white-space:nowrap;
+    }
+    .note{
+      border-left:3px solid var(--accent2);
+      padding:10px 12px;
+      background:rgba(126,227,194,0.08);
+      border-radius:10px;
+    }
+    .grid{display:grid; grid-template-columns:1fr; gap:14px;}
+    @media (min-width: 860px){ .grid{grid-template-columns:1fr 1fr;} }
+    .src{
+      display:inline-block; padding:2px 10px; border-radius:999px;
+      background:rgba(126,227,194,0.10);
+      border:1px solid rgba(126,227,194,0.25);
+      color:var(--accent2);
+      font-size:12px;
+      text-decoration:none;
+      margin-left:6px;
+      white-space:nowrap;
+    }
+    .kbd{
+      font-family:var(--mono); font-size:12px; padding:1px 6px; border:1px solid var(--border);
+      border-radius:7px; background:rgba(255,255,255,0.04);
+    }
+    </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div>
+        <h1 data-i18n="page.title"></h1>
+        <p class="subtitle" data-i18n-parts="page.subtitle"></p>
+      </div>
+
+      <div class="panel langbox">
+        <div class="langrow">
+          <label for="langSelect" class="muted" data-i18n="ui.langLabel"></label>
+          <select id="langSelect" data-i18n-attr="aria-label:ui.langLabel"></select>
+        </div>
+        <a id="shareLink" class="smalllink" href="#" rel="nofollow" data-i18n="ui.share"></a>
+      </div>
+    </div>
+
+    <noscript>
+      <div class="panel note">
+        <b data-i18n="ui.nojsTitle">JavaScript is disabled</b>
+        <p class="muted" data-i18n="ui.nojsBody">This page needs JavaScript to switch language and render some sections.</p>
+      </div>
+    </noscript>
+
+    <div class="panel toc">
+      <div class="muted" style="margin-bottom:8px;" data-i18n="toc.title"></div>
+      <ol>
+        <li><a href="#arch" data-i18n="toc.arch"></a></li>
+        <li><a href="#rules" data-i18n="toc.rules"></a></li>
+        <li><a href="#html" data-i18n="toc.html"></a></li>
+        <li><a href="#data" data-i18n="toc.data"></a></li>
+        <li><a href="#engine" data-i18n="toc.engine"></a></li>
+        <li><a href="#langux" data-i18n="toc.langux"></a></li>
+        <li><a href="#escape" data-i18n="toc.escape"></a></li>
+        <li><a href="#checklist" data-i18n="toc.checklist"></a></li>
+        <li><a href="#starter" data-i18n="toc.starter"></a></li>
+        <li><a href="#appendix" data-i18n="toc.appendix"></a></li>
+      </ol>
+    </div>
+
+    <h2 id="arch" data-i18n="arch.h2"></h2>
+    <div class="panel">
+      <p data-i18n="arch.p1"></p>
+      <ol>
+        <li data-i18n="arch.li1"></li>
+        <li data-i18n="arch.li2"></li>
+        <li data-i18n="arch.li3"></li>
+        <li data-i18n="arch.li4"></li>
+      </ol>
+      <p class="muted" data-i18n="arch.note"></p>
+    </div>
+
+    <h2 id="rules" data-i18n="rules.h2"></h2>
+    <div class="grid" id="rulesGrid" data-render="rules"></div>
+    <template id="tpl-rule">
+      <div class="panel">
+        <h3 data-slot="title"></h3>
+        <p data-slot="body"></p>
+        <p class="muted" data-slot="intro"></p>
+        <ul data-slot="bullets"></ul>
+        <div class="note" data-slot="note"></div>
+      </div>
+    </template>
+
+    <h2 id="html" data-i18n="html.h2"></h2>
+
+    <div class="panel">
+      <h3 data-i18n="html.a.h3"></h3>
+      <pre><code>&lt;h1 data-i18n=&quot;page.title&quot;&gt;&lt;/h1&gt;
+&lt;p class=&quot;subtitle&quot; data-i18n=&quot;page.subtitle&quot;&gt;&lt;/p&gt;
+&lt;span data-i18n=&quot;ui.langLabel&quot;&gt;&lt;/span&gt;</code></pre>
+      <p class="muted" data-i18n="html.a.desc"></p>
+    </div>
+
+    <div class="panel">
+      <h3 data-i18n="html.b.h3"></h3>
+      <pre><code>&lt;meta name=&quot;description&quot; data-i18n-attr=&quot;content:page.metaDescription&quot;&gt;
+&lt;a data-i18n=&quot;ui.readMoreIntl&quot; data-i18n-attr=&quot;href:docsIntl&quot;&gt;&lt;/a&gt;</code></pre>
+      <p class="muted" data-i18n="html.b.desc"></p>
+      <div class="note" style="margin-top:10px;">
+        <b data-i18n="html.b.noteTitle"></b>
+        <span class="muted" data-i18n="html.b.noteBody"></span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3 data-i18n="html.c.h3"></h3>
+      <p class="muted" data-i18n="html.c.desc1"></p>
+      <pre><code>&lt;div id=&quot;statsBlock&quot; data-render=&quot;stats&quot;&gt;&lt;/div&gt;
+
+&lt;template id=&quot;tpl-stat&quot;&gt;
+  &lt;div class=&quot;stat&quot;&gt;
+    &lt;div class=&quot;k&quot; data-slot=&quot;k&quot;&gt;&lt;/div&gt;
+    &lt;div class=&quot;v&quot; data-slot=&quot;v&quot;&gt;&lt;/div&gt;
+    &lt;div class=&quot;small&quot; data-slot=&quot;small&quot;&gt;&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/template&gt;</code></pre>
+
+      <p class="muted" data-i18n="html.c.desc2"></p>
+      <pre><code>&lt;tbody id=&quot;cmpTableBody&quot; data-render=&quot;comparisonRows&quot;&gt;&lt;/tbody&gt;
+
+&lt;template id=&quot;tpl-row&quot;&gt;
+  &lt;tr&gt;
+    &lt;td data-slot=&quot;aspect&quot;&gt;&lt;/td&gt;
+    &lt;td data-slot=&quot;a&quot;&gt;&lt;/td&gt;
+    &lt;td data-slot=&quot;b&quot;&gt;&lt;/td&gt;
+  &lt;/tr&gt;
+&lt;/template&gt;</code></pre>
+    </div>
+
+    <h2 id="data" data-i18n="data.h2"></h2>
+
+    <div class="panel">
+      <p class="muted" data-i18n="data.intro"></p>
+      <pre><code>&lt;script type=&quot;application/json&quot; id=&quot;i18n-data&quot;&gt;
+{
+  &quot;fallback&quot;: &quot;en&quot;,
+  &quot;langs&quot;: [&quot;en&quot;,&quot;pl&quot;],
+
+  &quot;en&quot;: {
+    &quot;strings&quot;: {
+      &quot;ui.langLabel&quot;: &quot;Language&quot;,
+      &quot;page.title&quot;: &quot;A single-file i18n page&quot;
+    },
+    &quot;links&quot;: {
+      &quot;docsIntl&quot;: &quot;https://example.com/intl&quot;
+    },
+    &quot;stats&quot;: [
+      {
+        &quot;k&quot;: &quot;Milestone&quot;,
+        &quot;v&quot;: { &quot;parts&quot;: [
+          {&quot;t&quot;:&quot;date&quot;,&quot;iso&quot;:&quot;2026-02-01&quot;,&quot;b&quot;:true},
+          {&quot;t&quot;:&quot;text&quot;,&quot;v&quot;:&quot; — &quot;},
+          {&quot;t&quot;:&quot;b&quot;,&quot;v&quot;:&quot;public preview&quot;},
+          {&quot;t&quot;:&quot;text&quot;,&quot;v&quot;:&quot; &quot;},
+          {&quot;t&quot;:&quot;a&quot;,&quot;label&quot;:&quot;docs&quot;,&quot;hrefKey&quot;:&quot;docsIntl&quot;}
+        ]},
+        &quot;small&quot;: &quot;Store dates as ISO; format per language.&quot;
+      }
+    ]
+  },
+
+  &quot;pl&quot;: { &quot;strings&quot;: { &quot;...&quot;: &quot;...&quot; }, &quot;links&quot;: { &quot;...&quot;: &quot;...&quot; }, &quot;stats&quot;: [ ... ] }
+}
+&lt;/script&gt;</code></pre>
+
+      <h3 data-i18n="data.partsTitle"></h3>
+      <p class="muted" data-i18n="data.partsBody"></p>
+
+      <h3 data-i18n="data.tokensTitle"></h3>
+      <ul class="muted">
+        <li><code>{"t":"text","v":"..."}</code></li>
+        <li><code>{"t":"b","v":"..."}</code></li>
+        <li><code>{"t":"i","v":"..."}</code> (optional)</li>
+        <li><code>{"t":"code","v":"..."}</code> (optional)</li>
+        <li><code>{"t":"pill","v":"..."}</code> (optional)</li>
+        <li><code>{"t":"date","iso":"YYYY-MM-DD"}</code> (locale-formatted; optional <code>"b":true</code>)</li>
+        <li><code>{"t":"num","v":12345}</code> (locale-formatted; optional <code>"b":true</code>)</li>
+        <li><code>{"t":"money","v":2000000,"currency":"USD"}</code> (locale-formatted; optional <code>"b":true</code>)</li>
+        <li><code>{"t":"a","labelKey":"ui.readMoreIntl","hrefKey":"docsIntl"}</code></li>
+        <li><code>{"t":"br"}</code> (optional line break)</li>
+      </ul>
+
+      <h3 data-i18n="data.canonicalTitle"></h3>
+      <p class="muted" data-i18n="data.canonicalBody"></p>
+      <pre><code>// Locale-aware formatting (store canonical values in DATA, format here)
+const fmtDate  = (lang, iso) =&gt;
+  new Intl.DateTimeFormat(lang, { year:&quot;numeric&quot;, month:&quot;short&quot;, day:&quot;numeric&quot; })
+    .format(new Date(iso + &quot;T00:00:00&quot;));
+
+const fmtNum   = (lang, v) =&gt; new Intl.NumberFormat(lang).format(v);
+
+const fmtMoney = (lang, v, currency) =&gt;
+  new Intl.NumberFormat(lang, { style:&quot;currency&quot;, currency }).format(v);</code></pre>
+
+      <div style="margin-top:8px;">
+        <a class="src" data-i18n="ui.readMoreIntl" data-i18n-attr="href:docsIntl"></a>
+      </div>
+    </div>
+
+    <h2 id="engine" data-i18n="engine.h2"></h2>
+    <div class="panel">
+      <h3 data-i18n="engine.a.title"></h3>
+      <ul class="muted">
+        <li data-i18n="engine.a.li1"></li>
+        <li data-i18n="engine.a.li2"></li>
+        <li data-i18n="engine.a.li3"></li>
+      </ul>
+
+      <h3 data-i18n="engine.b.title"></h3>
+      <ul class="muted">
+        <li data-i18n="engine.b.li1"></li>
+        <li data-i18n="engine.b.li2"></li>
+      </ul>
+
+      <h3 data-i18n="engine.c.title"></h3>
+      <ul class="muted">
+        <li data-i18n="engine.c.li1"></li>
+        <li data-i18n="engine.c.li2"></li>
+        <li data-i18n="engine.c.li3"></li>
+      </ul>
+
+      <h3 data-i18n="engine.d.title"></h3>
+      <ul class="muted">
+        <li data-i18n="engine.d.li1"></li>
+        <li data-i18n="engine.d.li2"></li>
+        <li data-i18n="engine.d.li3"></li>
+        <li data-i18n="engine.d.li4"></li>
+      </ul>
+
+      <h3 data-i18n="engine.e.title"></h3>
+      <p class="muted" data-i18n="engine.e.body"></p>
+
+      <h3 data-i18n="engine.f.title"></h3>
+      <ul class="muted">
+        <li data-i18n="engine.f.li1"></li>
+        <li data-i18n="engine.f.li2"></li>
+      </ul>
+    </div>
+
+    <h2 id="langux" data-i18n="langux.h2"></h2>
+    <div class="panel">
+      <p class="muted" data-i18n="langux.intro"></p>
+      <ul class="muted">
+        <li data-i18n="langux.li1"></li>
+        <li data-i18n="langux.li2"></li>
+        <li data-i18n="langux.li3"></li>
+        <li data-i18n="langux.li4"></li>
+        <li data-i18n="langux.li5"></li>
+      </ul>
+    </div>
+
+    <h2 id="escape" data-i18n="escape.h2"></h2>
+    <div class="panel">
+      <p class="muted" data-i18n="escape.p1"></p>
+      <pre><code>&lt;!-- Host slot in the normal HTML skeleton --&gt;
+&lt;section id=&quot;legalNotes&quot; data-override=&quot;legalNotes&quot;&gt;&lt;/section&gt;
+
+&lt;!-- Only add templates for languages that truly differ --&gt;
+&lt;template id=&quot;ov-en-legalNotes&quot;&gt;
+  &lt;p&gt;English-specific structure…&lt;/p&gt;
+&lt;/template&gt;
+
+&lt;template id=&quot;ov-pl-legalNotes&quot;&gt;
+  &lt;p&gt;Polish-specific structure…&lt;/p&gt;
+&lt;/template&gt;
+
+// JS (called from setLang)
+function applyTemplateOverrides(lang){
+  document.querySelectorAll(&quot;[data-override]&quot;).forEach(host =&gt; {
+    const name = host.dataset.override;
+    const tpl = document.getElementById(`ov-${lang}-${name}`);
+    if (tpl) host.replaceChildren(tpl.content.cloneNode(true));
+  });
+}</code></pre>
+      <div class="note" style="margin-top:10px;">
+        <span class="muted" data-i18n="escape.note"></span>
+      </div>
+    </div>
+
+    <h2 id="checklist" data-i18n="checklist.h2"></h2>
+    <div class="panel">
+      <p class="muted" data-i18n="checklist.intro"></p>
+      <ul id="checklistList" class="muted" data-render="checklist"></ul>
+    </div>
+
+    <h2 id="starter" data-i18n="starter.h2"></h2>
+    <div class="panel">
+      <p class="muted" data-i18n="starter.intro"></p>
+      <pre><code>&lt;!-- 1) HTML skeleton --&gt;
+&lt;select id=&quot;langSelect&quot;&gt;&lt;/select&gt;
+
+&lt;h1 data-i18n=&quot;page.title&quot;&gt;&lt;/h1&gt;
+&lt;p data-i18n=&quot;page.subtitle&quot;&gt;&lt;/p&gt;
+
+&lt;a data-i18n=&quot;ui.readMoreIntl&quot; data-i18n-attr=&quot;href:docsIntl&quot;&gt;&lt;/a&gt;
+
+&lt;div id=&quot;cards&quot;&gt;&lt;/div&gt;
+&lt;template id=&quot;tpl-card&quot;&gt;
+  &lt;div class=&quot;card&quot;&gt;
+    &lt;h3 data-slot=&quot;title&quot;&gt;&lt;/h3&gt;
+    &lt;p data-slot=&quot;body&quot;&gt;&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/template&gt;
+
+&lt;script type=&quot;application/json&quot; id=&quot;i18n-data&quot;&gt;{ ... }&lt;/script&gt;
+
+&lt;script&gt;
+const DATA = JSON.parse(document.getElementById(&quot;i18n-data&quot;).textContent);
+const FALLBACK = DATA.fallback || &quot;en&quot;;
+const LANGS = DATA.langs || [FALLBACK];
+
+function getBundle(lang){ return DATA[lang] || DATA[FALLBACK] || {}; }
+
+function t(lang, key){
+  const b = getBundle(lang), f = getBundle(FALLBACK);
+  const v = (b.strings &amp;&amp; b.strings[key]) ?? (f.strings &amp;&amp; f.strings[key]);
+  if (v == null) { console.warn(&quot;[i18n] missing key:&quot;, key, &quot;lang:&quot;, lang); return key; }
+  return v;
+}
+
+function link(lang, key){
+  const b = getBundle(lang), f = getBundle(FALLBACK);
+  const v = (b.links &amp;&amp; b.links[key]) ?? (f.links &amp;&amp; f.links[key]);
+  if (v == null) { console.warn(&quot;[i18n] missing link:&quot;, key, &quot;lang:&quot;, lang); return &quot;#&quot;; }
+  return v;
+}
+
+function applyStrings(lang){
+  document.querySelectorAll(&quot;[data-i18n]&quot;).forEach(el =&gt; {
+    el.textContent = t(lang, el.dataset.i18n);
+  });
+
+  document.querySelectorAll(&quot;[data-i18n-attr]&quot;).forEach(el =&gt; {
+    const pairs = el.dataset.i18nAttr.split(&quot;,&quot;).map(s =&gt; s.trim());
+    pairs.forEach(p =&gt; {
+      const [attr, key] = p.split(&quot;:&quot;).map(s =&gt; s.trim());
+      if (!attr || !key) return;
+
+      // Convention: href/src/content/etc usually map to bundle.links
+      const v = link(lang, key) || t(lang, key);
+      if (v) el.setAttribute(attr, v);
+    });
+  });
+}
+
+function setLang(lang){
+  if (!LANGS.includes(lang)) lang = FALLBACK;
+  localStorage.setItem(&quot;lang&quot;, lang);
+  document.documentElement.lang = lang;
+
+  applyStrings(lang);
+  // call your renderers here…
+}
+
+const initial =
+  new URLSearchParams(location.search).get(&quot;lang&quot;) ||
+  localStorage.getItem(&quot;lang&quot;) ||
+  FALLBACK;
+
+setLang(initial);
+&lt;/script&gt;</code></pre>
+      <p class="muted" style="margin-top:12px;" data-i18n="starter.tip"></p>
+    </div>
+
+    <h2 id="appendix" data-i18n="appendix.h2"></h2>
+    <div class="panel" data-override="appendixBody">
+      <!-- Replaced via <template> for each language -->
+    </div>
+
+    <template id="ov-en-appendixBody">
+      <p class="muted">
+        This block is injected from a language-specific <span class="kbd">&lt;template&gt;</span>.
+        It’s a good fallback when the markup truly differs between languages.
+      </p>
+      <ul class="muted">
+        <li>Keep this pattern rare and clearly documented.</li>
+        <li>Prefer small overrides over large HTML strings inside JSON.</li>
+      </ul>
+    </template>
+
+    <template id="ov-pl-appendixBody">
+      <p class="muted">
+        Ten blok jest wstawiany z językowego <span class="kbd">&lt;template&gt;</span>.
+        To dobre rozwiązanie awaryjne, gdy markup naprawdę różni się między językami.
+      </p>
+      <ul class="muted">
+        <li>Stosuj to rzadko i opisuj jasno dlaczego.</li>
+        <li>Preferuj małe override’y zamiast dużych stringów HTML-a w JSON-ie.</li>
+      </ul>
+    </template>
+
+    <p class="muted" data-i18n="footer.end"></p>
+
+    <script type="application/json" id="i18n-data">
+{
+  "fallback": "en",
+  "langs": [
+    "en",
+    "pl"
+  ],
+  "dev": false,
+  "shared": {
+    "rules": [
+      {
+        "id": "a",
+        "titleKey": "rules.a.title",
+        "bodyKey": "rules.a.body",
+        "notePartsKey": "rules.a.note"
+      },
+      {
+        "id": "b",
+        "titleKey": "rules.b.title",
+        "introKey": "rules.b.intro",
+        "bulletsKeys": [
+          "rules.b.li1",
+          "rules.b.li2",
+          "rules.b.li3",
+          "rules.b.li4"
+        ]
+      },
+      {
+        "id": "c",
+        "titleKey": "rules.c.title",
+        "bodyKey": "rules.c.body"
+      },
+      {
+        "id": "d",
+        "titleKey": "rules.d.title",
+        "introKey": "rules.d.intro",
+        "bulletsKeys": [
+          "rules.d.li1",
+          "rules.d.li2",
+          "rules.d.li3"
+        ]
+      }
+    ],
+    "checklistKeys": [
+      "check.1",
+      "check.2",
+      "check.3",
+      "check.4",
+      "check.5",
+      "check.6",
+      "check.7",
+      "check.8",
+      "check.9",
+      "check.10"
+    ]
+  },
+  "en": {
+    "strings": {
+      "ui.langLabel": "Language",
+      "ui.lang.en": "English",
+      "ui.lang.pl": "Polish",
+      "ui.share": "Share link (keeps language)",
+      "ui.nojsTitle": "JavaScript is disabled",
+      "ui.nojsBody": "This page needs JavaScript to switch language and render some sections.",
+      "page.metaTitle": "KKR — Single-file i18n micro-framework (one HTML file)",
+      "page.metaDescription": "Guidelines and a starter skeleton for a single-file i18n micro-framework that keeps structure separate from language data (HTML + JSON + JS).",
+      "page.title": "Single-file i18n Micro-Framework (HTML + JSON + JS)",
+      "toc.title": "Contents",
+      "toc.arch": "Target architecture",
+      "toc.rules": "Rules of the game",
+      "toc.html": "HTML conventions (visualization layer)",
+      "toc.data": "Data format (language layer)",
+      "toc.engine": "JS engine (i18n + rendering)",
+      "toc.langux": "Language switching UX",
+      "toc.escape": "Escape hatch (rare overrides)",
+      "toc.checklist": "Quality checklist",
+      "toc.starter": "Starter skeleton (drop-in)",
+      "toc.appendix": "Appendix: tiny override demo",
+      "arch.h2": "1) Target architecture (one file, but separated)",
+      "arch.p1": "Inside a single HTML file, keep these parts in this order:",
+      "arch.li1": "CSS (layout and styling)",
+      "arch.li2": "Language-neutral HTML skeleton (DOM structure, templates, slots)",
+      "arch.li3": "Translation/data payload (JSON inside <script type=\"application/json\">)",
+      "arch.li4": "Renderer + i18n engine (JS that fills the skeleton and binds behaviors)",
+      "arch.note": "Key idea: the DOM structure stays mostly the same across languages. JS injects only text, attributes, and data-driven repeated blocks (cards, rows, lists).",
+      "rules.h2": "2) Rules of the game (keep it maintainable)",
+      "html.h2": "3) HTML conventions (visualization layer)",
+      "html.a.h3": "A) Simple texts: data-i18n",
+      "html.a.desc": "Renderer sets textContent using a translation key.",
+      "html.b.h3": "B) Attributes: data-i18n-attr",
+      "html.b.desc": "Renderer sets attributes from translation/data keys.",
+      "html.b.noteTitle": "Key convention",
+      "html.b.noteBody": "For links, keep keys flat (e.g. docsGuide) and store URLs under links. Avoid dot-paths unless you implement a dedicated resolver.",
+      "html.c.h3": "C) Repeated blocks: <template> + slots",
+      "html.c.desc1": "Example: stats cards",
+      "html.c.desc2": "Example: table rows",
+      "data.h2": "4) Data format (language layer)",
+      "data.intro": "Embed your i18n payload as JSON in the same HTML file:",
+      "data.partsTitle": "Why “parts” tokens?",
+      "data.partsBody": "If your content needs inline formatting (bold dates, small pills, links, emphasis), tokens let you render safely without injecting arbitrary HTML.",
+      "data.tokensTitle": "Recommended token types (safe rendering)",
+      "data.canonicalTitle": "Store canonical values, format per language (reduces drift)",
+      "data.canonicalBody": "Instead of hardcoding localized dates/numbers/money in every language, store canonical values (ISO dates, integers) and format them with Intl.* at render time.",
+      "engine.h2": "5) JS engine (rendering + i18n)",
+      "engine.a.title": "A) t(key) for strings",
+      "engine.a.li1": "Read bundle.strings[key] for the current language",
+      "engine.a.li2": "Fallback to the default language when missing",
+      "engine.a.li3": "Warn in dev mode; return the key as a last resort",
+      "engine.b.title": "B) applyStrings(lang)",
+      "engine.b.li1": "For every [data-i18n] set textContent",
+      "engine.b.li2": "For [data-i18n-attr] set attributes (href, src, content, title, aria-label, …)",
+      "engine.c.title": "C) Renderers for complex areas",
+      "engine.c.li1": "renderRules(lang) (cards)",
+      "engine.c.li2": "renderChecklist(lang) (lists)",
+      "engine.c.li3": "More as needed (tables, timelines, tags, …)",
+      "engine.d.title": "D) Render parts safely",
+      "engine.d.li1": "Create DOM nodes per token (b, a, code, …)",
+      "engine.d.li2": "Use textContent (prevents XSS)",
+      "engine.d.li3": "Format canonical values (date/num/money) via Intl.*",
+      "engine.d.li4": "Avoid innerHTML for translations; use template overrides only when structure truly differs",
+      "engine.e.title": "E) After-render hooks",
+      "engine.e.body": "If you bind behavior (toggles, accordions, menus), bind once via event delegation or re-bind explicitly after re-render in a single afterRender(lang) hook.",
+      "engine.f.title": "F) Validate bundles (dev mode)",
+      "engine.f.li1": "Warn on missing keys compared to the fallback language",
+      "engine.f.li2": "Optionally warn on array-length mismatches for sections that should align",
+      "langux.h2": "6) Language switching UX",
+      "langux.intro": "setLang(lang) should:",
+      "langux.li1": "Validate language (must be in langs)",
+      "langux.li2": "Persist to localStorage (optional)",
+      "langux.li3": "Update <html lang=\"..\">",
+      "langux.li4": "Call applyStrings(lang) + renderers",
+      "langux.li5": "Optional: read/write language from URL (?lang=pl) to allow sharing",
+      "escape.h2": "7) Escape hatch (rare overrides)",
+      "escape.p1": "Sometimes structure truly differs between languages (different list structure, heavy link interleaving, etc.). Keep overrides rare. Prefer <template> overrides over HTML strings inside JSON.",
+      "escape.note": "If overrides start covering many sections, you’re no longer “structure-first”. Consider splitting the page or redesigning the layout.",
+      "checklist.h2": "8) Quality checklist",
+      "checklist.intro": "Before you ship, verify:",
+      "starter.h2": "9) Starter skeleton (drop-in)",
+      "starter.intro": "A minimal reference implementation you can paste into a single HTML file and then expand.",
+      "starter.tip": "Tip: keep the engine and the JSON payload near the bottom of the file, so the first half stays mostly visual structure.",
+      "appendix.h2": "Appendix: tiny override demo",
+      "footer.end": "End.",
+      "rules.a.title": "Rule A — Avoid duplicating whole HTML per language",
+      "rules.a.body": "Don’t maintain separate copies of the same section per language. It works early, but becomes fragile: inconsistent updates, hard diffs, and re-binding events every time.",
+      "rules.b.title": "Rule B — Translations are data, not markup",
+      "rules.b.intro": "Treat translated content as data structures:",
+      "rules.b.li1": "Store plain strings for headings and labels",
+      "rules.b.li2": "Store arrays of items for cards, tables, and lists",
+      "rules.b.li3": "Store URLs separately (do not hardcode inside sentences)",
+      "rules.b.li4": "For “rich text”, store structured tokens (safe rendering), not raw HTML",
+      "rules.c.title": "Rule C — Stable keys + fallback",
+      "rules.c.body": "All languages share the same key set. Missing keys fall back to the default language. In dev mode, log missing keys so you can fix them early.",
+      "rules.d.title": "Rule D — Predictable ownership",
+      "rules.d.intro": "Keep ownership clear:",
+      "rules.d.li1": "HTML owns structure",
+      "rules.d.li2": "Data owns content",
+      "rules.d.li3": "Renderer owns mapping between them",
+      "check.1": "Zero duplicated layout per language (except explicit, documented overrides)",
+      "check.2": "Consistent key naming (e.g. page.*, ui.*, sections.*)",
+      "check.3": "Attribute mapping is consistent (e.g. data-i18n-attr=\"href:docsGuide\" → links[\"docsGuide\"])",
+      "check.4": "Canonical values are stored (ISO dates, integers) and formatted via Intl.*",
+      "check.5": "Fallback works (a missing key doesn’t break the page)",
+      "check.6": "Warnings + validation exist in dev mode (missing keys; optional array checks)",
+      "check.7": "Safe rendering (textContent, token rendering instead of raw HTML)",
+      "check.8": "Overrides are templates (avoid large HTML blobs inside JSON strings)",
+      "check.9": "Event binding is done once (delegation) or re-bound via a single afterRender hook",
+      "check.10": "Repeated UI is data-driven via <template>, not via concatenated HTML strings",
+      "ui.readMoreIntl": "Intl formatting reference"
+    },
+    "parts": {
+      "page.subtitle": [
+        {
+          "t": "text",
+          "v": "A guideline for pages that must keep "
+        },
+        {
+          "t": "b",
+          "v": "all languages inside one file"
+        },
+        {
+          "t": "text",
+          "v": " while keeping "
+        },
+        {
+          "t": "pill",
+          "v": "visual structure"
+        },
+        {
+          "t": "text",
+          "v": " separate from "
+        },
+        {
+          "t": "pill",
+          "v": "language data"
+        },
+        {
+          "t": "text",
+          "v": ". Works best when JavaScript is allowed."
+        }
+      ],
+      "rules.a.note": [
+        {
+          "t": "text",
+          "v": "Default: keep structure in HTML, translations in data. "
+        },
+        {
+          "t": "b",
+          "v": "Only inject HTML"
+        },
+        {
+          "t": "text",
+          "v": " when the structure truly differs (rare escape hatch)."
+        }
+      ]
+    },
+    "links": {
+      "docsIntl": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl"
+    }
+  },
+  "pl": {
+    "strings": {
+      "ui.langLabel": "Język",
+      "ui.lang.en": "Angielski",
+      "ui.lang.pl": "Polski",
+      "ui.share": "Link do udostępnienia (zachowuje język)",
+      "ui.nojsTitle": "JavaScript jest wyłączony",
+      "ui.nojsBody": "Ta strona potrzebuje JavaScriptu, aby przełączać język i renderować część sekcji.",
+      "page.metaTitle": "KKR — Mikro‑framework i18n w jednym pliku (jeden HTML)",
+      "page.metaDescription": "Wytyczne i szkielet startowy dla mikro‑frameworka i18n w jednym pliku: rozdzielenie struktury od danych językowych (HTML + JSON + JS).",
+      "page.title": "Mikro‑framework i18n w jednym pliku (HTML + JSON + JS)",
+      "toc.title": "Spis treści",
+      "toc.arch": "Docelowa architektura",
+      "toc.rules": "Zasady gry",
+      "toc.html": "Konwencje HTML (warstwa wizualna)",
+      "toc.data": "Format danych (warstwa językowa)",
+      "toc.engine": "Silnik JS (i18n + renderowanie)",
+      "toc.langux": "UX przełączania języka",
+      "toc.escape": "Furtka awaryjna (rzadkie override’y)",
+      "toc.checklist": "Checklista jakości",
+      "toc.starter": "Szkielet startowy (do wklejenia)",
+      "toc.appendix": "Aneks: mała demonstracja override",
+      "arch.h2": "1) Docelowa architektura (jeden plik, ale rozdzielona)",
+      "arch.p1": "W jednym pliku HTML trzymaj te części w tej kolejności:",
+      "arch.li1": "CSS (układ i styl)",
+      "arch.li2": "Językowo neutralny szkielet HTML (struktura DOM, template’y, sloty)",
+      "arch.li3": "Payload tłumaczeń/danych (JSON w <script type=\"application/json\">)",
+      "arch.li4": "Renderer + silnik i18n (JS, który wypełnia szkielet i podpina zachowania)",
+      "arch.note": "Kluczowa idea: struktura DOM pozostaje w większości taka sama dla wszystkich języków. JS wstrzykuje tylko tekst, atrybuty oraz powtarzalne bloki sterowane danymi (karty, wiersze, listy).",
+      "rules.h2": "2) Zasady gry (żeby dało się to utrzymać)",
+      "html.h2": "3) Konwencje HTML (warstwa wizualna)",
+      "html.a.h3": "A) Proste teksty: data-i18n",
+      "html.a.desc": "Renderer ustawia textContent na podstawie klucza tłumaczenia.",
+      "html.b.h3": "B) Atrybuty: data-i18n-attr",
+      "html.b.desc": "Renderer ustawia atrybuty na podstawie kluczy tłumaczeń/danych.",
+      "html.b.noteTitle": "Konwencja kluczy",
+      "html.b.noteBody": "Dla linków trzymaj klucze płaskie (np. docsGuide) i przechowuj URL-e w links. Unikaj ścieżek z kropkami, chyba że implementujesz dedykowany resolver.",
+      "html.c.h3": "C) Bloki powtarzalne: <template> + sloty",
+      "html.c.desc1": "Przykład: karty statystyk",
+      "html.c.desc2": "Przykład: wiersze tabeli",
+      "data.h2": "4) Format danych (warstwa językowa)",
+      "data.intro": "Osadź payload i18n jako JSON w tym samym pliku HTML:",
+      "data.partsTitle": "Dlaczego tokeny “parts”?",
+      "data.partsBody": "Gdy treść wymaga formatowania w linii (pogrubienia dat, małych “pill”, linków, akcentów), tokeny pozwalają renderować bezpiecznie — bez wstrzykiwania dowolnego HTML-a.",
+      "data.tokensTitle": "Rekomendowane typy tokenów (bezpieczne renderowanie)",
+      "data.canonicalTitle": "Trzymaj wartości kanoniczne, formatuj per język (mniej driftu)",
+      "data.canonicalBody": "Zamiast ręcznie wpisywać zlokalizowane daty/liczby/kwoty w każdym języku, trzymaj wartości kanoniczne (daty ISO, liczby całkowite) i formatuj je przez Intl.* w momencie renderowania.",
+      "engine.h2": "5) Silnik JS (renderowanie + i18n)",
+      "engine.a.title": "A) t(key) dla stringów",
+      "engine.a.li1": "Czytaj bundle.strings[key] dla bieżącego języka",
+      "engine.a.li2": "Gdy brakuje — fallback do języka domyślnego",
+      "engine.a.li3": "W trybie dev ostrzegaj; w ostateczności zwracaj sam klucz",
+      "engine.b.title": "B) applyStrings(lang)",
+      "engine.b.li1": "Dla każdego [data-i18n] ustaw textContent",
+      "engine.b.li2": "Dla [data-i18n-attr] ustaw atrybuty (href, src, content, title, aria-label, …)",
+      "engine.c.title": "C) Renderery dla złożonych obszarów",
+      "engine.c.li1": "renderRules(lang) (karty)",
+      "engine.c.li2": "renderChecklist(lang) (listy)",
+      "engine.c.li3": "W razie potrzeby: tabele, osie czasu, tagi, …",
+      "engine.d.title": "D) Bezpieczne renderowanie parts",
+      "engine.d.li1": "Twórz węzły DOM per token (b, a, code, …)",
+      "engine.d.li2": "Używaj textContent (chroni przed XSS)",
+      "engine.d.li3": "Formatuj wartości kanoniczne (date/num/money) przez Intl.*",
+      "engine.d.li4": "Unikaj innerHTML dla tłumaczeń; override’y stosuj tylko gdy struktura naprawdę się różni",
+      "engine.e.title": "E) Hooki po renderze",
+      "engine.e.body": "Jeśli podpinasz zachowania (toggle, accordion, menu), podepnij raz przez delegację zdarzeń albo przepnij jawnie po re-renderze w jednym hooku afterRender(lang).",
+      "engine.f.title": "F) Waliduj bundlle (tryb dev)",
+      "engine.f.li1": "Ostrzegaj o brakujących kluczach względem języka fallback",
+      "engine.f.li2": "Opcjonalnie ostrzegaj o niezgodnej długości tablic tam, gdzie ma to znaczenie",
+      "langux.h2": "6) UX przełączania języka",
+      "langux.intro": "setLang(lang) powinno:",
+      "langux.li1": "Walidować język (musi być na liście langs)",
+      "langux.li2": "Zapisywać do localStorage (opcjonalnie)",
+      "langux.li3": "Ustawiać <html lang=\"..\">",
+      "langux.li4": "Wywołać applyStrings(lang) + renderery",
+      "langux.li5": "Opcjonalnie: czytać/zapisywać język w URL (?lang=pl), aby dało się udostępniać link",
+      "escape.h2": "7) Furtka awaryjna (rzadkie override’y)",
+      "escape.p1": "Czasem struktura naprawdę różni się między językami (inna struktura listy, mocne przeplatanie linków itd.). Trzymaj override’y rzadko. Preferuj override przez <template>, zamiast trzymać duże bloki HTML-a jako stringi w JSON-ie.",
+      "escape.note": "Jeśli override’y zaczynają pokrywać wiele sekcji, przestajesz być “structure-first”. Rozważ podział strony albo przebudowę layoutu.",
+      "checklist.h2": "8) Checklista jakości",
+      "checklist.intro": "Przed publikacją sprawdź:",
+      "starter.h2": "9) Szkielet startowy (do wklejenia)",
+      "starter.intro": "Minimalna implementacja referencyjna, którą możesz wkleić do jednego pliku HTML i rozbudować.",
+      "starter.tip": "Wskazówka: trzymaj silnik i payload JSON na końcu pliku, żeby pierwsza część była głównie strukturą wizualną.",
+      "appendix.h2": "Aneks: mała demonstracja override",
+      "footer.end": "Koniec.",
+      "rules.a.title": "Zasada A — Nie duplikuj całego HTML-a per język",
+      "rules.a.body": "Nie utrzymuj osobnych kopii tej samej sekcji dla każdego języka. Na początku działa, ale szybko robi się kruche: niespójne aktualizacje, trudne diffy i ponowne podpinanie eventów.",
+      "rules.b.title": "Zasada B — Tłumaczenia to dane, nie markup",
+      "rules.b.intro": "Traktuj treści tłumaczeń jak struktury danych:",
+      "rules.b.li1": "Przechowuj proste stringi dla nagłówków i etykiet",
+      "rules.b.li2": "Przechowuj tablice elementów dla kart, tabel i list",
+      "rules.b.li3": "Przechowuj URL-e osobno (nie wklejaj ich w zdania)",
+      "rules.b.li4": "Dla “rich text” trzymaj ustrukturyzowane tokeny (bezpieczne renderowanie), nie surowy HTML",
+      "rules.c.title": "Zasada C — Stabilne klucze + fallback",
+      "rules.c.body": "Wszystkie języki współdzielą ten sam zestaw kluczy. Brakujące klucze wpadają w fallback do języka domyślnego. W trybie dev loguj braki, żeby naprawić je wcześnie.",
+      "rules.d.title": "Zasada D — Przewidywalna odpowiedzialność",
+      "rules.d.intro": "Ustal jasną odpowiedzialność:",
+      "rules.d.li1": "HTML odpowiada za strukturę",
+      "rules.d.li2": "Dane odpowiadają za treść",
+      "rules.d.li3": "Renderer mapuje jedno na drugie",
+      "check.1": "Brak zduplikowanego layoutu per język (poza jawnie opisanymi override’ami)",
+      "check.2": "Spójne nazewnictwo kluczy (np. page.*, ui.*, sections.*)",
+      "check.3": "Spójne mapowanie atrybutów (np. data-i18n-attr=\"href:docsGuide\" → links[\"docsGuide\"])",
+      "check.4": "Wartości kanoniczne są przechowywane (daty ISO, liczby) i formatowane przez Intl.*",
+      "check.5": "Fallback działa (brak klucza nie wywraca strony)",
+      "check.6": "W trybie dev są ostrzeżenia + walidacja (braki kluczy; opcjonalne checki tablic)",
+      "check.7": "Bezpieczne renderowanie (textContent, tokeny zamiast surowego HTML-a)",
+      "check.8": "Override’y są template’ami (unikaj dużych bloków HTML-a jako stringów w JSON-ie)",
+      "check.9": "Eventy są podpinane raz (delegacja) albo przepinane w jednym hooku afterRender",
+      "check.10": "Powtarzalne UI jest sterowane danymi przez <template>, a nie przez konkatenację HTML-a",
+      "ui.readMoreIntl": "Dokumentacja formatowania Intl"
+    },
+    "parts": {
+      "page.subtitle": [
+        {
+          "t": "text",
+          "v": "Wytyczne dla stron, które muszą trzymać "
+        },
+        {
+          "t": "b",
+          "v": "wszystkie języki w jednym pliku"
+        },
+        {
+          "t": "text",
+          "v": ", a jednocześnie rozdzielać "
+        },
+        {
+          "t": "pill",
+          "v": "strukturę wizualną"
+        },
+        {
+          "t": "text",
+          "v": " od "
+        },
+        {
+          "t": "pill",
+          "v": "danych językowych"
+        },
+        {
+          "t": "text",
+          "v": ". Najlepsze, gdy JavaScript jest dozwolony."
+        }
+      ],
+      "rules.a.note": [
+        {
+          "t": "text",
+          "v": "Domyślnie: struktura w HTML, tłumaczenia w danych. "
+        },
+        {
+          "t": "b",
+          "v": "HTML wstrzykuj"
+        },
+        {
+          "t": "text",
+          "v": " tylko gdy struktura naprawdę się różni (rzadka furtka awaryjna)."
+        }
+      ]
+    },
+    "links": {
+      "docsIntl": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl"
+    }
+  }
+}
+    </script>
+
+    <script>
+(() => {
+  "use strict";
+
+  const DATA_EL = document.getElementById("i18n-data");
+  const DATA = JSON.parse(DATA_EL.textContent);
+
+  const FALLBACK = DATA.fallback || "en";
+  const LANGS = Array.isArray(DATA.langs) && DATA.langs.length ? DATA.langs : [FALLBACK];
+  const DEV = !!DATA.dev;
+
+  function getBundle(lang) {
+    return DATA[lang] || DATA[FALLBACK] || {};
+  }
+
+  function t(lang, key) {
+    const b = getBundle(lang);
+    const f = getBundle(FALLBACK);
+    const v = (b.strings && b.strings[key]) ?? (f.strings && f.strings[key]);
+    if (v == null) {
+      if (DEV) console.warn("[i18n] missing string:", key, "lang:", lang);
+      return key;
+    }
+    return v;
+  }
+
+  function parts(lang, key) {
+    const b = getBundle(lang);
+    const f = getBundle(FALLBACK);
+    const v = (b.parts && b.parts[key]) ?? (f.parts && f.parts[key]);
+    if (v == null) {
+      if (DEV) console.warn("[i18n] missing parts:", key, "lang:", lang);
+      return [];
+    }
+    return v;
+  }
+
+  function link(lang, key) {
+    const b = getBundle(lang);
+    const f = getBundle(FALLBACK);
+    const v = (b.links && b.links[key]) ?? (f.links && f.links[key]);
+    if (v == null) {
+      if (DEV) console.warn("[i18n] missing link:", key, "lang:", lang);
+      return "#";
+    }
+    return v;
+  }
+
+  // Locale-aware formatting (store canonical values, format here)
+  function fmtDate(lang, iso) {
+    try {
+      return new Intl.DateTimeFormat(lang, { year:"numeric", month:"short", day:"numeric" })
+        .format(new Date(String(iso) + "T00:00:00"));
+    } catch (e) {
+      return String(iso || "");
+    }
+  }
+
+  function fmtNum(lang, v) {
+    try { return new Intl.NumberFormat(lang).format(v); }
+    catch (e) { return String(v); }
+  }
+
+  function fmtMoney(lang, v, currency) {
+    try {
+      return new Intl.NumberFormat(lang, { style:"currency", currency: currency || "USD" }).format(v);
+    } catch (e) {
+      return String(v);
+    }
+  }
+
+  function setAttrFromKey(el, lang, attr, key) {
+    // Convention: keys for href/src/content/etc live in bundle.links
+    const b = getBundle(lang);
+    const f = getBundle(FALLBACK);
+
+    const v =
+      (b.links && b.links[key]) ??
+      (b.strings && b.strings[key]) ??
+      (f.links && f.links[key]) ??
+      (f.strings && f.strings[key]);
+
+    if (v != null) el.setAttribute(attr, v);
+  }
+
+  function applyStrings(lang) {
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      el.textContent = t(lang, el.dataset.i18n);
+    });
+
+    document.querySelectorAll("[data-i18n-attr]").forEach(el => {
+      const pairs = String(el.dataset.i18nAttr || "")
+        .split(",")
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      pairs.forEach(p => {
+        const [attr, key] = p.split(":").map(s => s.trim());
+        if (attr && key) setAttrFromKey(el, lang, attr, key);
+      });
+    });
+  }
+
+  function renderParts(container, lang, partsArr) {
+    container.textContent = "";
+
+    (partsArr || []).forEach(p => {
+      if (!p || !p.t) return;
+
+      const appendText = (text) => container.appendChild(document.createTextNode(String(text || "")));
+
+      const wrap = (text) => {
+        const s = String(text ?? "");
+        if (p.b) {
+          const b = document.createElement("b");
+          b.textContent = s;
+          container.appendChild(b);
+        } else if (p.i) {
+          const i = document.createElement("i");
+          i.textContent = s;
+          container.appendChild(i);
+        } else {
+          appendText(s);
+        }
+      };
+
+      if (p.t === "text") wrap(p.v || "");
+      else if (p.t === "b") {
+        const b = document.createElement("b");
+        b.textContent = String(p.v || "");
+        container.appendChild(b);
+      }
+      else if (p.t === "i") {
+        const i = document.createElement("i");
+        i.textContent = String(p.v || "");
+        container.appendChild(i);
+      }
+      else if (p.t === "code") {
+        const c = document.createElement("code");
+        c.textContent = String(p.v || "");
+        container.appendChild(c);
+      }
+      else if (p.t === "pill") {
+        const s = document.createElement("span");
+        s.className = "pill";
+        s.textContent = String(p.v || "");
+        container.appendChild(s);
+      }
+      else if (p.t === "br") {
+        container.appendChild(document.createElement("br"));
+      }
+      else if (p.t === "date") {
+        wrap(fmtDate(lang, p.iso || ""));
+      }
+      else if (p.t === "num") {
+        wrap(fmtNum(lang, p.v ?? 0));
+      }
+      else if (p.t === "money") {
+        wrap(fmtMoney(lang, p.v ?? 0, p.currency || "USD"));
+      }
+      else if (p.t === "a") {
+        const a = document.createElement("a");
+        a.href = p.hrefKey ? link(lang, p.hrefKey) : (p.href || "#");
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.className = p.className || "src";
+        a.textContent = p.labelKey ? t(lang, p.labelKey) : (p.label || "link");
+        container.appendChild(a);
+      }
+    });
+  }
+
+  function applyParts(lang) {
+    document.querySelectorAll("[data-i18n-parts]").forEach(el => {
+      const key = el.dataset.i18nParts;
+      renderParts(el, lang, parts(lang, key));
+    });
+  }
+
+  function renderRules(lang) {
+    const host = document.getElementById("rulesGrid");
+    const tpl = document.getElementById("tpl-rule");
+    if (!host || !tpl) return;
+
+    host.textContent = "";
+
+    const rules = (DATA.shared && DATA.shared.rules) || [];
+    rules.forEach(r => {
+      const node = tpl.content.cloneNode(true);
+
+      const titleEl = node.querySelector('[data-slot="title"]');
+      const bodyEl  = node.querySelector('[data-slot="body"]');
+      const introEl = node.querySelector('[data-slot="intro"]');
+      const ulEl    = node.querySelector('[data-slot="bullets"]');
+      const noteEl  = node.querySelector('[data-slot="note"]');
+
+      if (titleEl) titleEl.textContent = t(lang, r.titleKey);
+
+      // body paragraph
+      if (bodyEl) {
+        if (r.bodyKey) bodyEl.textContent = t(lang, r.bodyKey);
+        else bodyEl.remove();
+      }
+
+      // intro + bullets
+      if (introEl) {
+        if (r.introKey) introEl.textContent = t(lang, r.introKey);
+        else introEl.remove();
+      }
+
+      if (ulEl) {
+        const keys = r.bulletsKeys || [];
+        if (!keys.length) {
+          ulEl.remove();
+        } else {
+          ulEl.textContent = "";
+          keys.forEach(k => {
+            const li = document.createElement("li");
+            li.textContent = t(lang, k);
+            ulEl.appendChild(li);
+          });
+        }
+      }
+
+      // note parts
+      if (noteEl) {
+        if (r.notePartsKey) renderParts(noteEl, lang, parts(lang, r.notePartsKey));
+        else noteEl.remove();
+      }
+
+      host.appendChild(node);
+    });
+  }
+
+  function renderChecklist(lang) {
+    const host = document.getElementById("checklistList");
+    if (!host) return;
+
+    host.textContent = "";
+
+    const keys = (DATA.shared && DATA.shared.checklistKeys) || [];
+    keys.forEach(k => {
+      const li = document.createElement("li");
+      li.textContent = t(lang, k);
+      host.appendChild(li);
+    });
+  }
+
+  function applyTemplateOverrides(lang) {
+    document.querySelectorAll("[data-override]").forEach(host => {
+      const name = host.dataset.override;
+      const tpl = document.getElementById(`ov-${lang}-${name}`);
+      if (tpl) host.replaceChildren(tpl.content.cloneNode(true));
+    });
+  }
+
+  function validateBundles() {
+    const base = getBundle(FALLBACK);
+    const baseStringKeys = Object.keys(base.strings || {});
+    const basePartsKeys  = Object.keys(base.parts || {});
+    const baseLinkKeys   = Object.keys(base.links || {});
+
+    LANGS.forEach(lang => {
+      const b = getBundle(lang);
+      baseStringKeys.forEach(k => {
+        if (!b.strings || b.strings[k] == null) console.warn("[i18n] missing string key:", k, "lang:", lang);
+      });
+      basePartsKeys.forEach(k => {
+        if (!b.parts || b.parts[k] == null) console.warn("[i18n] missing parts key:", k, "lang:", lang);
+      });
+      baseLinkKeys.forEach(k => {
+        if (!b.links || b.links[k] == null) console.warn("[i18n] missing link key:", k, "lang:", lang);
+      });
+    });
+  }
+
+  function updateShareLink(lang) {
+    const a = document.getElementById("shareLink");
+    if (!a) return;
+
+    try {
+      const url = new URL(location.href);
+      url.searchParams.set("lang", lang);
+      a.href = url.toString();
+    } catch (e) {
+      a.href = "#";
+    }
+  }
+
+  function initLangSelect() {
+    const sel = document.getElementById("langSelect");
+    if (!sel) return;
+
+    sel.textContent = "";
+    LANGS.forEach(l => {
+      const opt = document.createElement("option");
+      opt.value = l;
+      opt.textContent = l.toUpperCase();
+      sel.appendChild(opt);
+    });
+
+    sel.addEventListener("change", () => setLang(sel.value));
+  }
+
+  function updateLangSelectLabels(uiLang) {
+    const sel = document.getElementById("langSelect");
+    if (!sel) return;
+
+    Array.from(sel.options).forEach(opt => {
+      const k = `ui.lang.${opt.value}`;
+      const label = t(uiLang, k);
+      opt.textContent = label || opt.value.toUpperCase();
+    });
+
+    sel.value = uiLang;
+  }
+
+  function detectBrowserLang() {
+    const pref =
+      (navigator.languages && navigator.languages[0]) ||
+      navigator.language ||
+      "";
+
+    const base = String(pref).toLowerCase().slice(0,2);
+    return LANGS.includes(base) ? base : null;
+  }
+
+  function setLang(lang) {
+    if (!LANGS.includes(lang)) lang = FALLBACK;
+
+    try { localStorage.setItem("lang", lang); } catch (e) {}
+    document.documentElement.lang = lang;
+
+    // Title + meta description
+    document.title = t(lang, "page.metaTitle") || t(lang, "page.title");
+
+    applyStrings(lang);
+    applyParts(lang);
+    applyTemplateOverrides(lang);
+
+    renderRules(lang);
+    renderChecklist(lang);
+
+    updateShareLink(lang);
+    updateLangSelectLabels(lang);
+  }
+
+  // init
+  initLangSelect();
+  if (DEV) validateBundles();
+
+  const initial =
+    new URLSearchParams(location.search).get("lang") ||
+    (() => {
+      try { return localStorage.getItem("lang"); } catch (e) { return null; }
+    })() ||
+    detectBrowserLang() ||
+    FALLBACK;
+
+  setLang(initial);
+})();
+    </script>
+  </div>
+</body>
+</html>
